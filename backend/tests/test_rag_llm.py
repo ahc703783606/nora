@@ -45,10 +45,16 @@ def test_fake_llm_records_prompts():
 
 def test_get_llm_follows_settings(monkeypatch):
     monkeypatch.setattr(llm, "OpenAI", StubOpenAI)
+    # Check the built-in defaults: a developer's backend/.env or shell may turn an LLM on.
+    for name in ("LLM_PROVIDER", "LLM_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
 
-    assert get_llm(Settings()) is None  # off by default
-    assert get_llm(Settings(llm_provider="openai")) is None  # no key
-    assert isinstance(get_llm(Settings(llm_provider="fake")), FakeLLM)
-    real = get_llm(Settings(llm_provider="openai", llm_api_key="key", llm_model="m"))
+    def settings(**fields) -> Settings:
+        return Settings(_env_file=None, **fields)
+
+    assert get_llm(settings()) is None  # off by default
+    assert get_llm(settings(llm_provider="openai")) is None  # no key
+    assert isinstance(get_llm(settings(llm_provider="fake")), FakeLLM)
+    real = get_llm(settings(llm_provider="openai", llm_api_key="key", llm_model="m"))
     assert isinstance(real, OpenAICompatibleLLM)
     assert real.model == "m"
