@@ -285,15 +285,53 @@ ones. Tests use the fakes, so tests never call real AI APIs. API keys come from 
 
 ## Evaluation
 
-`python -m app.eval <scenarios file>` runs a set of test questions through the pipeline. For each
-question it records the outcome, the cited documents and the answer. Each scenario lists the
-expected outcome (answer or referral) and the expected source documents. We start with our own
-scenarios and replace them with the Link's once they're provided. Run it before and after any
-change to the prompt or retrieval.
+**Built: retrieval, the gate and the scope check.** From `backend/`:
+
+```
+python -m app.rag eval [--gate X] [--scope Y]
+```
+
+Code: `app/rag/evaluate.py`; questions: `app/rag/data/eval_questions.json`. It runs 59 fixed
+questions through retrieval only. **No LLM is called and no answer is written**, so it's free and
+quick to run after any change to chunking, embeddings, retrieval or the thresholds. Each question
+lists `expected_articles`, the Repository articles that answer it (any one counts), or `null` if
+no policy covers it. Those also have `related`: whether the question is about research.
+
+| Questions | Count | What's checked |
+|---|---|---|
+| Answerable | 20 | Is an expected article ranked first (top-1), or among the 5 chunks the LLM would see (top-5)? Reported for each retrieval method: `dense`, `keyword`, `hybrid` and `rerank`. |
+| All 59 | 59 | **The gate** at `GATE_THRESHOLD` (or `--gate X`): answerable questions should pass it, the others should be referred. Lists each mistake with its score. |
+| Not covered, about research | 17 | **The no-LLM scope check** at `SCOPE_THRESHOLD` (or `--scope Y`): these should go to Research Compliance Services. |
+| Not covered, not about research | 22 | The same check: these should go to the University Policy Office. |
+
+The scope check here is only the fallback used when there's no LLM. The LLM's scope check
+(`SCOPE_PROMPT`) was measured by hand (build log, 2026-11-12). Run the evaluation before and after
+any retrieval change, and record the results in the build log. The questions are the team's own;
+replace them with the Link's when they arrive.
+
+**Planned, not built: answer quality.** Nothing yet checks the written answers. A separate,
+opt-in script would run the test questions through the whole pipeline, LLM included, and score
+each answer:
+- faithfulness: every claim is supported by the passage it cites;
+- citations: the right numbers, and none missing;
+- relevance: it answers the question;
+- for follow-ups, consistency with earlier answers in the conversation.
+
+A second LLM would score them against a rubric, after checking that it agrees with about 20
+answers scored by hand (ideally by the Link). It calls a real LLM and its results vary between
+runs, so it's run by hand before and after prompt changes, never in `pytest` or CI (tests never
+call real AI APIs).
 
 ## Build log
 
 Newest first. One entry per decision or finding: what, why, and the evidence.
+
+### 2026-11-26: Evaluation section corrected
+It described `python -m app.eval <scenarios file>`, which would check outcomes, cited documents
+and the written answers. That was never built: the real evaluation is `python -m app.rag eval`,
+which measures retrieval, the gate and the no-LLM scope check without calling the LLM. The section
+now describes what exists, and lists answer-quality evaluation (faithfulness and citations, scored
+by an LLM checked against hand-scored answers) as planned. *(Anton)*
 
 ### 2026-11-12: three kinds of question, and how to tell them apart
 The Link wants research questions Nora can't answer sent to Research Compliance Services, and

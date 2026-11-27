@@ -112,7 +112,7 @@ the workflows, so each has one owner who makes sure it's met and checked.
 |---|---|---|---|
 | NF1 | Grounded answers only | Jerry | A: the gate and the grounding prompt |
 | NF2 | Disclaimer and next step | Jerry | A: the answer panel and referral panel |
-| NF3 | Measured answer quality | Jerry | A: the evaluation script, on the Link's questions when they arrive |
+| NF3 | Measured answer quality | Jerry | A: `python -m app.rag eval` measures retrieval and the gate; answer-quality evaluation is planned ([rag.md](rag.md#evaluation)). On the Link's questions when they arrive |
 | NF4 | Concise, plain language | Jerry | A: the prompt, checked in the evaluation |
 | NF5 | Response time | Jerry (Ask), Adithi (browse and search) | A, and D's search changes |
 | NF6 | Privacy | Andy | C: aggregate-only analytics queries |
@@ -133,7 +133,9 @@ the workflows, so each has one owner who makes sure it's met and checked.
 - [x] Ask page on the real API, with citations, the confidence indicator and the disclaimer;
   delete `fakeData.ts`
 - [x] Evaluation script over test questions (`python -m app.rag eval`; ours first, the Link's
-  when they arrive)
+  when they arrive). It measures retrieval and the gate, not the written answers
+- [ ] Answer-quality evaluation: an opt-in script that scores the LLM's answers for faithfulness
+  and citations ([rag.md](rag.md#evaluation))
 - [ ] Bring a typical answer under 10 s (NF5): rerank fewer candidates or benchmark a smaller
   reranker; retrieval alone is about 7 s on a laptop CPU
 
