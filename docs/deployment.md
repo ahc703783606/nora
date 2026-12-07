@@ -30,6 +30,8 @@ that data may be stored.
   `MODEL_CACHE_DIR` (default `.cache/models`, relative to `/app`, which isn't writable on
   OpenShift). Point it at a writable volume, or download the models into the image at build time
   so pods don't depend on outbound access to Hugging Face.
+  The Hugging Face downloader also writes its own files under `HF_HOME`; the image sets
+  `HOME=/tmp` and `HF_HOME=/tmp/huggingface` so that works for any user ID.
 
 ## Who handles what (decided 2026-10-27)
 
