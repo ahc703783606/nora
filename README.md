@@ -18,6 +18,32 @@ Design docs, the roadmap and the decision log are in [docs/](docs/README.md).
 | Database | PostgreSQL 17 + pgvector |
 | Deployment | Docker images, targeting Carolina CloudApps (OpenShift) |
 
+## Download and install
+
+1. **Install the prerequisite.** For Option A below you only need
+   [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Mac or Windows) or Docker
+   Engine with the Compose plugin (Linux). Start it before continuing. Option B also needs
+   Python 3.12 and Node.js 24.
+2. **Get the code.** Either download the package,
+   [Nora-Research-Policy-Navigator-dev.zip](https://github.com/jerrywen2005/Nora-Research-Policy-Navigator/archive/refs/heads/dev.zip),
+   and unzip it (double-click it on Mac or Windows, or run `unzip` on Linux), or clone the
+   repository:
+
+   ```sh
+   git clone https://github.com/jerrywen2005/Nora-Research-Policy-Navigator.git
+   ```
+
+   The final code is on `dev`, the default branch.
+3. **Open a terminal in the unzipped or cloned folder** (the one that contains
+   `docker-compose.yml`) and follow Option A.
+
+The first start takes a few minutes: it builds the images, sets up the database, loads the
+policies and downloads the embedding model that indexes them for Ask. Later starts are much
+faster. Ports 5173, 8000 and 5432 must be free.
+
+Ask works without any account or key: it shows the matching policy sections. For AI-written
+answers, copy `.env.example` to `.env` and set the `LLM_` settings it describes.
+
 ## Running locally
 
 ### Option A: everything in Docker (easiest)
@@ -25,6 +51,8 @@ Design docs, the roadmap and the decision log are in [docs/](docs/README.md).
 ```sh
 docker compose up --build
 ```
+
+Wait until the backend log shows `Application startup complete`, then open the app.
 
 - App: http://localhost:5173
 - API docs: http://localhost:8000/api/docs
