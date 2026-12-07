@@ -40,6 +40,12 @@ an open question is answered, move it into the log.
 
 ## Log
 
+### 2026-12-06: handoff on Tue Dec 8
+The handoff meeting and the transfer of this repository to UNC Research are on Tue Dec 8. The
+Nov 24 meeting (Jeanne and Quinton Johnson) and the Dec 3 technical review with the Steering
+Group's tech experts both covered handoff logistics: the client's team hosting and deploying
+Nora, UNC SSO, testing and ongoing management. *(team; recorded by Jerry)*
+
 ### 2026-11-15: what ITS needs to register Nora for SSO
 Nnenna Aneke (ITS) replied to Andy's SSO ticket. To set up SSO, ITS needs our Shibboleth SP's
 entityID, its ACS URL, its signing and/or encryption certificates, and the attributes to release
