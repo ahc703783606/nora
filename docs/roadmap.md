@@ -10,8 +10,11 @@
 | ~~Oct 30~~ | ~~Quarterly client meeting~~ Cancelled (2026-10-27) |
 | Mon Nov 2 | Team tech talk on RAG (20 min), done; the demo is in a separate tutorial repo |
 | **Sun Nov 15, end of day** | **MVP due (course):** every MF requirement and at least 8 MNF ([product.md](product.md#requirements)); moved from Thu Nov 12 (2026-11-11). The final product is also due Sun Nov 15 |
-| Nov 19, 3–4 pm | RCC Steering Group demo: end-to-end researcher experience, with subtopic tags |
-| End of semester (December) | Working prototype and handoff documentation for the client |
+| Nov 19, 3–4 pm | RCC Steering Group demo: end-to-end researcher experience, with subtopic tags, done (not recorded) |
+| Tue Nov 24, 3 pm | Meeting with Jeanne and her manager, Quinton Johnson: Nora overview and handoff logistics, done |
+| Thu Dec 3, 3 pm | Technical review with the Steering Group's tech experts: hosting, deployment, SSO, testing and management, done |
+| Sun Dec 6, 11:59 pm | Final presentation video and team website due (course) |
+| **Tue Dec 8** | **Handoff meeting with the client, and transfer of this repository to UNC Research** |
 
 Client check-ins are every other week. Record each meeting in the website timeline/journal, and
 put any decisions in [decisions.md](decisions.md).
