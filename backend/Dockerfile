@@ -16,6 +16,11 @@ RUN pip install --no-deps .
 # Run as non-root. OpenShift (Carolina CloudApps) replaces this with a random
 # UID anyway, so nothing in the image may depend on a specific user.
 USER 1001
+# That user has no home directory, so HOME would be "/", which it can't write to. The Hugging
+# Face downloader that fetches the embedding model writes its own files under HOME, so point
+# HOME and its cache somewhere any user can write.
+ENV HOME=/tmp \
+    HF_HOME=/tmp/huggingface
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
