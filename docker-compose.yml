@@ -1,0 +1,57 @@
+# Local development stack: `docker compose up --build`, then open http://localhost:5173
+# Source folders are mounted, so backend and frontend both hot-reload on save.
+services:
+  db:
+    # Postgres with the pgvector extension (needed for RAG embeddings).
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-policy_navigator}
+    ports:
+      - "5432:5432" # exposed so DBeaver / a host-run backend can connect
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build: ./backend
+    # Migrate, load the seed data, chunk and embed changed documents (all three idempotent; the
+    # first run downloads the embedding model into backend/.cache), then serve with hot reload.
+    command: sh -c "alembic upgrade head && python -m app.seed && python -m app.rag && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-policy_navigator}
+      AUTH_PROVIDER: mock # sign in as any Onyen; see docs/auth.md
+      # Ask's answer-writing LLM, off unless .env sets it (see .env.example and docs/rag.md).
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.groq.com/openai/v1}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-20b}
+    ports:
+      - "8000:8000" # API docs at http://localhost:8000/api/docs
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # keep the container's Linux node_modules, not the host's
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
